@@ -1220,11 +1220,99 @@
     if (curTab === 'goal') { renderGoals(); renderDebts(); renderBadges(); }
     if (curTab === 'set') renderSettings();
   }
-  function renderAll() { renderLog(); renderTab(); maybeNotify(); maybeBackupNudge(); maybeFollowAsk(); }
+  function renderAll() { renderLog(); renderTab(); maybeNotify(); maybeBackupNudge(); maybeFollowAsk(); maybeInstallBanner(); }
 
   function detectInApp() {
     const ua = navigator.userAgent || '';
     return /FBAN|FBAV|FB_IAB|Instagram|Line\/|TikTok|musical_ly|BytedanceWebview|Bytedance/i.test(ua);
+  }
+
+
+  // ---------------- install guide ----------------
+  const INSTALL_HIDE = 'dmk-install-later';
+  let installEvt = null;
+  function isStandalone() {
+    return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  }
+  function platformInfo() {
+    const ua = navigator.userAgent || '';
+    const ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    const android = /Android/i.test(ua);
+    let browser = 'other';
+    if (ios) browser = /CriOS/.test(ua) ? 'chrome' : /FxiOS|EdgiOS|OPiOS/.test(ua) ? 'other' : 'safari';
+    else if (android) browser = /SamsungBrowser/.test(ua) ? 'samsung' : /Chrome\//.test(ua) && !/EdgA|OPR|Firefox/.test(ua) ? 'chrome' : 'other';
+    const m = ua.match(/Version\/(\d+)/);
+    return { os: ios ? 'ios' : android ? 'android' : 'desktop', browser, ver: m ? +m[1] : 0, inApp: detectInApp() };
+  }
+  // small line icons drawn like the buttons people will look for
+  const ICO = {
+    share: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7.5 7.5 12 3l4.5 4.5"/><path d="M6 11H5v10h14V11h-1"/></svg>',
+    dots: '<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
+    kebab: '<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>',
+    plus: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg>',
+    burger: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
+    home: '<img src="icons/icon-192.png" alt="" width="34" height="34" style="border-radius:9px">'
+  };
+  function installSteps(p) {
+    // [icon, text] per step; text is our own fixed copy (no user data)
+    if (p.inApp) return { title: 'ขั้นแรก: ออกไปเปิดใน Chrome หรือ Safari ก่อนนะคะ', note: 'ตอนนี้เปิดอยู่ใน LINE / Facebook / TikTok ซึ่งใส่ไว้หน้าจอไม่ได้', steps: [
+      ['dots', 'กดปุ่ม <b>⋯</b> หรือ <b>⋮</b> ที่มุมจอ (บางแอปอยู่มุมขวาบน บางแอปอยู่ล่าง)'],
+      ['share', 'เลือก <b>"เปิดในเบราว์เซอร์"</b> หรือ <b>"เปิดใน Safari / Chrome"</b>'],
+      ['home', 'พอเปิดหน้าใหม่แล้ว กดปุ่ม <b>"วิธีใส่ไว้หน้าจอ"</b> อีกครั้งค่ะ']] };
+    if (p.os === 'ios' && p.browser === 'chrome') return { title: 'iPhone (Chrome) ทำ 3 ขั้นค่ะ', steps: [
+      ['share', 'กดปุ่ม <b>แชร์</b> (สี่เหลี่ยมมีลูกศรชี้ขึ้น) ข้างช่องที่อยู่เว็บด้านบน'],
+      ['plus', 'เลื่อนหา <b>"เพิ่มไปยังหน้าจอโฮม"</b> แล้วกด'],
+      ['home', 'กด <b>"เพิ่ม"</b> มุมขวาบน จะได้ไอคอนพี่ฝนบนหน้าจอค่ะ']] };
+    if (p.os === 'ios' && p.browser === 'safari' && p.ver >= 26) return { title: 'iPhone (Safari) ทำ 4 ขั้นค่ะ', steps: [
+      ['dots', 'กดปุ่ม <b>⋯</b> (จุดสามจุด) ข้างช่องที่อยู่เว็บ ด้านล่างของจอ<br><span class="tiny muted">ถ้าเห็นปุ่มแชร์ (สี่เหลี่ยมมีลูกศรขึ้น) อยู่แล้ว กดปุ่มนั้นได้เลย</span>'],
+      ['share', 'กด <b>"แชร์"</b>'],
+      ['plus', 'เลื่อนลงหา <b>"เพิ่มไปยังหน้าจอโฮม"</b> แล้วกด<br><span class="tiny muted">ไม่เห็น? กด "ดูเพิ่มเติม" ก่อนค่ะ</span>'],
+      ['home', 'ให้ <b>"เปิดเป็นเว็บแอป"</b> เปิดไว้ (สีเขียว) แล้วกด <b>"เพิ่ม"</b> ค่ะ']] };
+    if (p.os === 'ios' && p.browser === 'safari') return { title: 'iPhone (Safari) ทำ 3 ขั้นค่ะ', steps: [
+      ['share', 'กดปุ่ม <b>แชร์</b> (สี่เหลี่ยมมีลูกศรชี้ขึ้น) ที่แถบล่างตรงกลาง'],
+      ['plus', 'เลื่อนลงหา <b>"เพิ่มไปยังหน้าจอโฮม"</b> แล้วกด'],
+      ['home', 'กด <b>"เพิ่ม"</b> มุมขวาบน จะได้ไอคอนพี่ฝนบนหน้าจอค่ะ']] };
+    if (p.os === 'ios') return { title: 'iPhone: เปิดใน Safari ก่อนนะคะ', note: 'เบราว์เซอร์นี้อาจใส่ไว้หน้าจอไม่ได้', steps: [
+      ['share', 'กดปุ่ม <b>คัดลอกลิงก์</b> ด้านล่าง แล้วไปวางในแอป <b>Safari</b>'],
+      ['home', 'ใน Safari กด <b>"วิธีใส่ไว้หน้าจอ"</b> อีกครั้งค่ะ']] };
+    if (p.os === 'android' && p.browser === 'samsung') return { title: 'Samsung Internet ทำ 3 ขั้นค่ะ', steps: [
+      ['burger', 'กดปุ่ม <b>≡</b> (สามขีด) ที่แถบล่างขวา'],
+      ['plus', 'กด <b>"เพิ่มหน้าเว็บไปที่"</b> แล้วเลือก <b>"หน้าจอหลัก"</b>'],
+      ['home', 'กด <b>"เพิ่ม"</b> จะได้ไอคอนพี่ฝนบนหน้าจอค่ะ']] };
+    if (p.os === 'android') return { title: 'Android (Chrome) ทำ 3 ขั้นค่ะ', steps: [
+      ['kebab', 'กดปุ่ม <b>⋮</b> (จุดสามจุดแนวตั้ง) มุมขวาบน'],
+      ['plus', 'กด <b>"ติดตั้งแอป"</b> หรือ <b>"เพิ่มลงในหน้าจอหลัก"</b><br><span class="tiny muted">ถ้ามีให้เลือก ให้เลือก "ติดตั้ง"</span>'],
+      ['home', 'กด <b>"ติดตั้ง"</b> อีกครั้ง จะได้ไอคอนพี่ฝนบนหน้าจอค่ะ']] };
+    return { title: 'บนคอมพิวเตอร์', note: 'ใช้บนมือถือจะสะดวกที่สุดค่ะ', steps: [
+      ['plus', 'ใน Chrome / Edge กดไอคอน <b>ติดตั้ง</b> ท้ายช่องที่อยู่เว็บ หรือเมนู ⋮ → "ติดตั้ง"'],
+      ['home', 'บนมือถือ เปิด <b>doimaiklua.github.io</b> แล้วกด "วิธีใส่ไว้หน้าจอ" ค่ะ']] };
+  }
+  function installSheet() {
+    const p = platformInfo();
+    if (isStandalone()) { toast('เปิดจากไอคอนบนหน้าจออยู่แล้วค่ะ 🎉'); return; }
+    const g = installSteps(p);
+    const oneTap = installEvt && !p.inApp && p.os !== 'ios';
+    const list = g.steps.map((st, i) => '<li class="istep"><span class="inum">' + (i + 1) + '</span><span class="iico">' + ICO[st[0]] + '</span><span class="itxt">' + st[1] + '</span></li>').join('');
+    openSheet('<h3 style="margin:4px 0 6px">📲 ใส่พี่ฝนไว้บนหน้าจอ</h3>' +
+      '<p class="small muted" style="margin:0 0 10px">ครั้งหน้ากดไอคอนเดียวก็เปิดได้ เหมือนแอปทั่วไป ไม่ต้องโหลดจาก Store ไม่ต้องสมัคร</p>' +
+      (oneTap ? '<button class="btn gold" id="isOneTap" style="width:100%;font-size:1.1rem;padding:14px">👉 กดตรงนี้ ติดตั้งเลย</button><p class="tiny muted" style="margin:6px 0 12px;text-align:center">แล้วกด "ติดตั้ง" อีกครั้งในกล่องที่เด้งขึ้นมา</p><p class="small" style="margin:0 0 6px"><b>หรือทำเองตามนี้ก็ได้ค่ะ</b></p>' : '') +
+      '<p style="margin:0 0 4px"><b>' + g.title + '</b></p>' + (g.note ? '<p class="small muted" style="margin:0 0 6px">' + g.note + '</p>' : '') +
+      '<ol class="isteps">' + list + '</ol>' +
+      ((p.inApp || (p.os === 'ios' && p.browser === 'other')) ? '<button class="btn sm gold" id="isCopy" style="margin-top:4px">คัดลอกลิงก์</button> ' : '') +
+      '<button class="btn sm ghost" id="isClose" style="margin-top:4px">ปิด</button>', () => {
+      $('isClose').onclick = closeSheet;
+      if ($('isCopy')) $('isCopy').onclick = () => $('copyLinkBtn').click();
+      if ($('isOneTap')) $('isOneTap').onclick = async () => {
+        const ev = installEvt; if (!ev) return;
+        ev.prompt(); try { await ev.userChoice; } catch (e) {} installEvt = null; closeSheet();
+      };
+    });
+  }
+  function maybeInstallBanner() {
+    let hide = '';
+    try { hide = localStorage.getItem(INSTALL_HIDE) || ''; } catch (e) {}
+    const recent = /^\d{4}-\d{2}-\d{2}$/.test(hide) && daysBetween(hide, todayStr()) < 3;
+    $('installBanner').classList.toggle('hidden', isStandalone() || recent || !S.onboarded || detectInApp());
   }
 
   function bind() {
@@ -1293,10 +1381,12 @@
     };
     $('copyLinkBtn').onclick = async () => { try { await navigator.clipboard.writeText(location.href); toast('คัดลอกแล้ว ไปวางใน Chrome / Safari ได้เลยค่ะ'); } catch (e) { toast(location.href); } };
     $('followDismiss').onclick = () => { S.followAsk = 'later'; save(); $('followCard').classList.add('hidden'); };
-    // install prompt (Android/desktop Chrome)
-    let deferred;
-    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; $('installBtn').classList.remove('hidden'); });
-    $('installBtn').onclick = async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; $('installBtn').classList.add('hidden'); };
+    // install: one-tap prompt where the browser offers it, picture steps everywhere else
+    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; });
+    window.addEventListener('appinstalled', () => { installEvt = null; $('installBanner').classList.add('hidden'); toast('ใส่ไว้หน้าจอแล้วค่ะ ครั้งหน้ากดไอคอนพี่ฝนได้เลย'); });
+    $('installBtn').onclick = () => installSheet();
+    $('installGo').onclick = () => installSheet();
+    $('installLater').onclick = () => { try { localStorage.setItem(INSTALL_HIDE, todayStr()); } catch (e) {} $('installBanner').classList.add('hidden'); };
     document.addEventListener('visibilitychange', () => { if (!document.hidden) renderAll(); });
   }
 

@@ -164,6 +164,10 @@ input,select,textarea{font:inherit;color:inherit}
 .banner{border-radius:14px;padding:10px 12px;margin:10px 0;font-size:.9rem;display:flex;gap:10px;align-items:flex-start}
 .banner.warn{background:var(--gold-l);color:#6B4A0E}
 .banner.info{background:var(--teal-l);color:var(--teal-d)}
+.isteps{list-style:none;padding:0;margin:6px 0 12px;display:flex;flex-direction:column;gap:10px}
+.istep{display:flex;align-items:center;gap:10px;background:var(--teal-l);border-radius:14px;padding:10px 12px;font-size:1.02rem;line-height:1.45}
+.inum{flex:none;width:30px;height:30px;border-radius:50%;background:var(--gold);color:#3b2a00;font-weight:700;display:flex;align-items:center;justify-content:center}
+.iico{flex:none;width:40px;height:40px;border-radius:10px;background:#fff;color:var(--teal-d);display:flex;align-items:center;justify-content:center}
 .banner .x{margin-left:auto;background:transparent;color:inherit;opacity:.6;font-size:1.1rem;padding:0 4px}
 
 /* celebrate */
@@ -209,6 +213,7 @@ details summary{cursor:pointer;font-family:'Kanit';color:var(--teal-d)}
     <div>📱 <b>เปิดในเบราว์เซอร์จะดีกว่าค่ะ</b><br><span class="small">ตอนนี้เปิดอยู่ในแอป (LINE / Facebook / IG / TikTok) ไมค์อาจใช้ไม่ได้ และข้อมูลอาจหาย กด ⋯ แล้วเลือก "เปิดในเบราว์เซอร์" หรือคัดลอกลิงก์ไปเปิดใน Chrome / Safari นะคะ</span><br>
     <button class="btn sm gold" id="copyLinkBtn" style="margin-top:6px">คัดลอกลิงก์</button></div>
   </div>
+  <div id="installBanner" class="banner info hidden"><div>📲 <b>ใส่พี่ฝนไว้บนหน้าจอมือถือ</b><br><span class="small">ครั้งหน้ากดไอคอนเดียวก็เปิดได้ เหมือนแอปทั่วไป</span><br><button class="btn sm" id="installGo" style="margin-top:6px">วิธีใส่ไว้หน้าจอ</button> <button class="btn sm ghost" id="installLater" style="margin-top:6px">ไว้ก่อน</button></div></div>
   <div id="reminderBanner" class="banner info hidden"><div>🔔 <b>ถึงเวลาจดของวันนี้แล้วค่ะ</b> แตะไมค์แล้วพูดสั้นๆ ได้เลย</div><button class="x" data-close="reminderBanner" aria-label="ปิด">×</button></div>
   <div id="backupBanner" class="banner warn hidden"><div>💾 <b>สำรองข้อมูลกันหายหน่อยไหมคะ</b><br><span class="small">ข้อมูลอยู่ในเครื่องนี้เท่านั้น ถ้าล้างเบราว์เซอร์หรือเปลี่ยนมือถือจะหายได้</span><br><button class="btn sm gold" data-go="backup" style="margin-top:6px">สำรองตอนนี้</button></div><button class="x" data-close="backupBanner" aria-label="ปิด">×</button></div>
 
@@ -370,9 +375,7 @@ details summary{cursor:pointer;font-family:'Kanit';color:var(--teal-d)}
     <div class="card">
       <h2>📲 ติดตั้งเป็นแอปบนหน้าจอ</h2>
       <p class="small" style="margin:0 0 8px">เปิดง่ายเหมือนแอปทั่วไป และช่วยให้ข้อมูลอยู่ได้นานขึ้น</p>
-      <button class="btn sm hidden" id="installBtn">ติดตั้งเลย</button>
-      <details><summary>วิธีติดตั้งบน iPhone</summary><p class="small">เปิดใน Safari → กดปุ่มแชร์ (สี่เหลี่ยมมีลูกศรขึ้น) → "เพิ่มไปยังหน้าจอโฮม"</p></details>
-      <details><summary>วิธีติดตั้งบน Android</summary><p class="small">เปิดใน Chrome → กด ⋮ มุมขวาบน → "ติดตั้งแอป" หรือ "เพิ่มลงในหน้าจอหลัก"</p></details>
+      <button class="btn sm" id="installBtn">วิธีใส่ไว้หน้าจอ (มีรูปทีละขั้น)</button>
     </div>
 
     <div class="card">
