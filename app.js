@@ -1224,7 +1224,11 @@
 
   function detectInApp() {
     const ua = navigator.userAgent || '';
-    return /FBAN|FBAV|FB_IAB|Instagram|Line\/|TikTok|musical_ly|BytedanceWebview|Bytedance/i.test(ua);
+    if (/Line\//i.test(ua)) return 'LINE';
+    if (/Instagram/i.test(ua)) return 'Instagram';
+    if (/FBAN|FBAV|FB_IAB/i.test(ua)) return 'Facebook';
+    if (/TikTok|musical_ly|BytedanceWebview|Bytedance/i.test(ua)) return 'TikTok';
+    return '';
   }
 
 
@@ -1255,10 +1259,13 @@
   };
   function installSteps(p) {
     // [icon, text] per step; text is our own fixed copy (no user data)
-    if (p.inApp) return { title: 'ขั้นแรก: ออกไปเปิดใน Chrome หรือ Safari ก่อนนะคะ', note: 'ตอนนี้เปิดอยู่ใน LINE / Facebook / TikTok ซึ่งใส่ไว้หน้าจอไม่ได้', steps: [
-      ['dots', 'กดปุ่ม <b>⋯</b> หรือ <b>⋮</b> ที่มุมจอ (บางแอปอยู่มุมขวาบน บางแอปอยู่ล่าง)'],
-      ['share', 'เลือก <b>"เปิดในเบราว์เซอร์"</b> หรือ <b>"เปิดใน Safari / Chrome"</b>'],
-      ['home', 'พอเปิดหน้าใหม่แล้ว กดปุ่ม <b>"วิธีใส่ไว้หน้าจอ"</b> อีกครั้งค่ะ']] };
+    if (p.inApp) {
+      const line = p.inApp === 'LINE';
+      return { title: 'ขั้นแรก: ออกไปเปิดใน Chrome หรือ Safari ก่อนนะคะ', note: 'ตอนนี้เปิดอยู่ใน ' + p.inApp + ' ซึ่งใส่ไว้หน้าจอไม่ได้ และถ้าจดในนี้ ข้อมูลจะไม่ตามไปอยู่ในแอปค่ะ', steps: [
+        [line ? 'kebab' : 'dots', line ? 'กดปุ่ม <b>⋮</b> (จุดสามจุด) <b>มุมขวาล่าง</b>' : 'กดปุ่ม <b>⋯</b> หรือ <b>⋮</b> ที่มุมจอ (บางแอปอยู่มุมขวาบน บางแอปอยู่ล่าง)'],
+        ['share', line ? 'เลือก <b>"เปิดด้วยเบราว์เซอร์เริ่มต้น"</b><br><span class="tiny muted">บางเครื่องเขียนว่า "เปิดใน Safari" หรือ "เปิดในเบราว์เซอร์อื่น"</span>' : 'เลือก <b>"เปิดในเบราว์เซอร์"</b> หรือ <b>"เปิดใน Safari / Chrome"</b>'],
+        ['home', 'พอเปิดหน้าใหม่แล้ว กดปุ่ม <b>"วิธีใส่ไว้หน้าจอ"</b> อีกครั้งค่ะ']] };
+    }
     if (p.os === 'ios' && p.browser === 'chrome') return { title: 'iPhone (Chrome) ทำ 3 ขั้นค่ะ', steps: [
       ['share', 'กดปุ่ม <b>แชร์</b> (สี่เหลี่ยมมีลูกศรชี้ขึ้น) ข้างช่องที่อยู่เว็บด้านบน'],
       ['plus', 'เลื่อนหา <b>"เพิ่มไปยังหน้าจอโฮม"</b> แล้วกด'],
@@ -1287,7 +1294,7 @@
       ['plus', 'ใน Chrome / Edge กดไอคอน <b>ติดตั้ง</b> ท้ายช่องที่อยู่เว็บ หรือเมนู ⋮ → "ติดตั้ง"'],
       ['home', 'บนมือถือ เปิด <b>doimaiklua.github.io</b> แล้วกด "วิธีใส่ไว้หน้าจอ" ค่ะ']] };
   }
-  function installSheet() {
+  function installSheet(opts) {
     const p = platformInfo();
     if (isStandalone()) { toast('เปิดจากไอคอนบนหน้าจออยู่แล้วค่ะ 🎉'); return; }
     const g = installSteps(p);
@@ -1297,10 +1304,11 @@
       '<p class="small muted" style="margin:0 0 10px">ครั้งหน้ากดไอคอนเดียวก็เปิดได้ เหมือนแอปทั่วไป ไม่ต้องโหลดจาก Store ไม่ต้องสมัคร</p>' +
       (oneTap ? '<button class="btn gold" id="isOneTap" style="width:100%;font-size:1.1rem;padding:14px">👉 กดตรงนี้ ติดตั้งเลย</button><p class="tiny muted" style="margin:6px 0 12px;text-align:center">แล้วกด "ติดตั้ง" อีกครั้งในกล่องที่เด้งขึ้นมา</p><p class="small" style="margin:0 0 6px"><b>หรือทำเองตามนี้ก็ได้ค่ะ</b></p>' : '') +
       '<p style="margin:0 0 4px"><b>' + g.title + '</b></p>' + (g.note ? '<p class="small muted" style="margin:0 0 6px">' + g.note + '</p>' : '') +
+      (p.inApp === 'LINE' ? '<a class="btn gold" id="isExt" style="display:block;text-align:center;text-decoration:none;margin:4px 0 8px;padding:12px" href="' + location.origin + location.pathname + '?openExternalBrowser=1" rel="noopener">👉 ลองกดตรงนี้ เปิดในเบราว์เซอร์ให้เลย</a>' : '') +
       '<ol class="isteps">' + list + '</ol>' +
       ((p.inApp || (p.os === 'ios' && p.browser === 'other')) ? '<button class="btn sm gold" id="isCopy" style="margin-top:4px">คัดลอกลิงก์</button> ' : '') +
-      '<button class="btn sm ghost" id="isClose" style="margin-top:4px">ปิด</button>', () => {
-      $('isClose').onclick = closeSheet;
+      '<button class="btn sm ghost" id="isClose" style="margin-top:4px">' + (opts && opts.thenOnboard ? 'ใช้ในนี้ไปก่อน' : 'ปิด') + '</button>', () => {
+      $('isClose').onclick = () => { closeSheet(); if (opts && opts.thenOnboard) setTimeout(() => profileSheet(true), 250); };
       if ($('isCopy')) $('isCopy').onclick = () => $('copyLinkBtn').click();
       if ($('isOneTap')) $('isOneTap').onclick = async () => {
         const ev = installEvt; if (!ev) return;
@@ -1404,6 +1412,6 @@
   const qp = new URLSearchParams(location.search).get('tab');
   if (qp && ['log', 'sum', 'goal', 'set'].includes(qp)) showTab(qp);
   // first visit: get to know each other (skippable). Existing users with data are not interrupted.
-  if (!S.onboarded) { if (S.entries.length) { S.onboarded = true; save(); } else setTimeout(() => { if (!$('modalRoot').innerHTML) profileSheet(true); }, 600); }
+  if (!S.onboarded) { if (S.entries.length) { S.onboarded = true; save(); } else setTimeout(() => { if (!$('modalRoot').innerHTML) { if (detectInApp() && !isStandalone()) installSheet({ thenOnboard: true }); else profileSheet(true); } }, 600); }
   window.__dmk = { get state() { return S; }, simulate, monthStats, greeting };
 })();
