@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; worker-src 'self'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>สมุดเงินพี่ฝน · จดรายจ่ายด้วยเสียง</title>
+<meta name="claude:search" content="A Thai voice expense tracker app where you speak or type spending and income in Thai and it records them. It shows a monthly summary with a donut chart and daily bars, savings goals with celebrations, and a debt payoff planner with snowball and avalanche methods. Teal and gold mobile app look with a friendly cartoon host. Similar to a budgeting or money diary app.">
+<meta name="description" content="แอปจดรายรับรายจ่ายด้วยเสียงภาษาไทย ฟรี ข้อมูลอยู่ในเครื่องคุณ สรุปรายเดือน ตั้งเป้าเก็บเงิน วางแผนปลดหนี้ จากช่อง ดอยไม่กลัว กลัวไม่รู้">
+<meta name="theme-color" content="#307E82">
+<meta property="og:title" content="สมุดเงินพี่ฝน · จดรายจ่ายด้วยเสียง">
+<meta property="og:description" content="พูดปุ๊บ จดปั๊บ สรุปให้ทุกเดือน ฟรี ไม่ต้องสมัคร ข้อมูลอยู่ในเครื่องคุณ">
+<meta property="og:image" content="icons/icon-512.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="สมุดเงินพี่ฝน">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{
+  --teal:#307E82; --teal-d:#1F5457; --teal-l:#E3F1F0; --teal-ll:#F1F8F7;
+  --gold:#F4BE50; --gold-d:#B8861F; --gold-l:#FDF1D6;
+  --cream:#FBF7EE; --ink:#24353A; --muted:#6B7C80; --line:#E4ECEA;
+  --red:#C8574F; --red-l:#FBEAE8; --green:#2E7D5B; --green-l:#E2F2EA;
+  --card:#fff; --r:18px; --shadow:0 2px 10px rgba(31,84,87,.07);
+  --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:'Sarabun',system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--cream);color:var(--ink);font-size:16px;line-height:1.5;min-height:100vh}
+h1,h2,h3,.disp,button,.tab,.num{font-family:'Kanit','Sarabun',system-ui,sans-serif}
+h2{font-size:1.08rem;font-weight:500;margin:0 0 10px}
+h3{font-size:.98rem;font-weight:500;margin:0 0 6px}
+a{color:var(--teal-d)}
+button{cursor:pointer;border:0;font-size:.95rem}
+input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:520px;margin:0 auto;padding:0 14px calc(96px + var(--safe-b))}
+.hidden{display:none!important}
+.muted{color:var(--muted)} .small{font-size:.85rem} .tiny{font-size:.76rem}
+.row{display:flex;align-items:center;gap:10px} .between{justify-content:space-between} .wrapf{flex-wrap:wrap}
+.grow{flex:1;min-width:0}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);border:1px solid var(--line);padding:16px;margin:12px 0}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:4px 11px;font-size:.8rem;background:var(--teal-l);color:var(--teal-d);font-family:'Kanit',sans-serif}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:12px;padding:10px 16px;font-weight:500;background:var(--teal);color:#fff;min-height:44px}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:var(--teal-l);color:var(--teal-d)}
+.btn.gold{background:var(--gold);color:#4A3505}
+.btn.line{background:#fff;color:var(--teal-d);border:1.5px solid var(--line)}
+.btn.danger{background:var(--red-l);color:var(--red)}
+.btn.sm{padding:6px 12px;min-height:36px;font-size:.86rem;border-radius:10px}
+.btn.block{width:100%}
+.field{display:block;margin:8px 0}
+.field span{display:block;font-size:.82rem;color:var(--muted);margin-bottom:3px}
+.input{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;min-height:44px;font-size:16px}
+.input:focus{outline:none;border-color:var(--teal)}
+.num{font-variant-numeric:tabular-nums}
+
+/* header */
+.top{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,var(--cream) 80%,rgba(251,247,238,0));padding:10px 0 6px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand img{width:40px;height:40px;border-radius:12px;box-shadow:var(--shadow)}
+.brand .t1{font-family:'Kanit';font-weight:600;font-size:1.06rem;line-height:1.15;color:var(--teal-d)}
+.brand .t2{font-size:.74rem;color:var(--muted)}
+.streak{font-family:'Kanit';background:var(--gold-l);color:#7A5410;border-radius:99px;padding:5px 10px;font-size:.82rem;white-space:nowrap}
+
+/* hero / fon */
+.fon{display:flex;gap:12px;align-items:flex-start}
+.fon img{width:56px;height:56px;border-radius:50%;flex:none;border:2px solid #fff;box-shadow:0 2px 8px rgba(48,126,130,.25)}
+.bubble{background:var(--teal-ll);border:1px solid var(--teal-l);border-radius:4px 16px 16px 16px;padding:10px 13px;font-size:.95rem}
+.bubble b{color:var(--teal-d)}
+.hero{background:linear-gradient(160deg,#fff 0%,#F6FBFA 100%);position:relative;overflow:hidden}
+.hero .mtn{position:absolute;right:-10px;bottom:-8px;width:170px;opacity:.13;pointer-events:none}
+
+/* mic */
+.micbox{text-align:center;padding:18px 16px 16px}
+.mic{width:96px;height:96px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#46A0A4,var(--teal) 55%,var(--teal-d));color:#fff;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(48,126,130,.35);position:relative}
+.mic svg{width:40px;height:40px}
+.mic.on{background:radial-gradient(circle at 35% 30%,#F7CF77,var(--gold) 55%,var(--gold-d))}
+.mic.on::after{content:'';position:absolute;inset:-10px;border-radius:50%;border:3px solid var(--gold);animation:pulse 1.2s infinite}
+@keyframes pulse{0%{transform:scale(.9);opacity:1}100%{transform:scale(1.25);opacity:0}}
+.live{min-height:24px;margin:10px 0 4px;font-size:.98rem;color:var(--teal-d)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.chip.on{background:var(--teal-l);border-color:var(--teal);color:var(--teal-d)}
+.chip{background:#fff;border:1px solid var(--line);border-radius:99px;padding:6px 11px;font-size:.82rem;color:var(--muted);font-family:'Sarabun'}
+.typebar{display:flex;gap:8px;margin-top:12px}
+.typebar .input{flex:1}
+
+/* stats */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--teal-ll);border-radius:14px;padding:10px 12px}
+.stat .k{font-size:.78rem;color:var(--muted)}
+.stat .v{font-family:'Kanit';font-size:1.2rem;font-weight:500}
+.stat.inc{background:var(--gold-l)} .stat.exp{background:var(--red-l)} .stat.sav{background:var(--green-l)}
+.bar{height:12px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:99px;background:var(--teal);transition:width .5s}
+
+/* list */
+.list{margin:0;padding:0;list-style:none}
+.item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.item:last-child{border-bottom:0}
+.ico{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.15rem;flex:none}
+.item .nm{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .amt{font-family:'Kanit';font-weight:500;white-space:nowrap}
+.amt.exp{color:var(--red)} .amt.inc{color:var(--gold-d)} .amt.sav{color:var(--green)}
+.dayhead{font-family:'Kanit';font-size:.85rem;color:var(--muted);margin:14px 0 2px;display:flex;justify-content:space-between}
+.empty{text-align:center;color:var(--muted);padding:14px 6px;font-size:.92rem}
+.iconbtn{background:transparent;color:var(--muted);width:36px;height:36px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center}
+.iconbtn:hover{background:var(--teal-ll)}
+
+/* tabs */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(255,255,255,.97);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:6px 8px calc(6px + var(--safe-b))}
+.tabs .in{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.tab{background:transparent;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 0;border-radius:12px;font-size:.78rem}
+.tab .e{font-size:1.25rem;line-height:1.2}
+.tab.on{background:var(--teal-l);color:var(--teal-d);font-weight:500}
+
+/* donut */
+.donutwrap{display:flex;gap:14px;align-items:center}
+.donut{width:136px;height:136px;flex:none}
+.legend{flex:1;min-width:0}
+.lg{display:flex;align-items:center;gap:7px;font-size:.85rem;padding:3px 0}
+.lg i{width:10px;height:10px;border-radius:3px;flex:none}
+.lg .p{margin-left:auto;font-family:'Kanit';color:var(--muted)}
+.bars{display:flex;align-items:flex-end;gap:2px;height:110px;margin-top:6px}
+.bars div{flex:1;background:var(--teal);border-radius:3px 3px 0 0;min-height:2px;opacity:.85;position:relative}
+.bars div.today{background:var(--gold)}
+.bars div.zero{background:var(--line)}
+.axis{display:flex;justify-content:space-between;font-size:.7rem;color:var(--muted);margin-top:3px}
+.catrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.catrow:last-child{border-bottom:0}
+.delta{font-size:.75rem;border-radius:99px;padding:1px 7px}
+.delta.up{background:var(--red-l);color:var(--red)} .delta.down{background:var(--green-l);color:var(--green)}
+.insight{display:flex;gap:10px;padding:8px 0;font-size:.93rem}
+.insight .e{font-size:1.2rem}
+
+/* goals */
+.goal{border:1px solid var(--line);border-radius:16px;padding:12px;margin:10px 0;background:#fff}
+.goal .bar>i{background:linear-gradient(90deg,var(--teal),#53A9A4)}
+.goal.done .bar>i{background:linear-gradient(90deg,var(--gold),#F7D27E)}
+.debt .bar>i{background:linear-gradient(90deg,var(--green),#5DB38A)}
+.seg{display:flex;background:var(--teal-ll);border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;background:transparent;color:var(--muted);border-radius:10px;padding:8px 6px;font-size:.86rem}
+.seg button.on{background:#fff;color:var(--teal-d);box-shadow:var(--shadow);font-weight:500}
+.badges{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.badge{text-align:center;font-size:.72rem;color:var(--muted);padding:8px 2px;border-radius:14px;background:var(--teal-ll)}
+.badge .e{font-size:1.6rem;display:block;filter:grayscale(1);opacity:.35}
+.badge.got{background:var(--gold-l);color:#6B4A0E}
+.badge.got .e{filter:none;opacity:1}
+
+/* sheet / modal */
+.scrim{position:fixed;inset:0;background:rgba(20,40,42,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:16px 16px calc(18px + var(--safe-b));max-height:88vh;overflow:auto;animation:up .22s ease}
+@keyframes up{from{transform:translateY(30px);opacity:.5}to{transform:none;opacity:1}}
+.sheet .grab{width:44px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 10px}
+.erow{border:1px solid var(--line);border-radius:14px;padding:10px;margin:8px 0;display:grid;grid-template-columns:1fr 110px;gap:8px}
+.erow .full{grid-column:1/-1}
+.erow .ctl{display:flex;gap:8px}
+.erow .ctl>*{flex:1}
+.erow .x{flex:0 0 44px}
+
+/* banners */
+.banner{border-radius:14px;padding:10px 12px;margin:10px 0;font-size:.9rem;display:flex;gap:10px;align-items:flex-start}
+.banner.warn{background:var(--gold-l);color:#6B4A0E}
+.banner.info{background:var(--teal-l);color:var(--teal-d)}
+.banner .x{margin-left:auto;background:transparent;color:inherit;opacity:.6;font-size:1.1rem;padding:0 4px}
+
+/* celebrate */
+.celebrate{text-align:center;padding:10px 6px}
+.celebrate img{width:92px;height:92px;border-radius:50%;border:3px solid var(--gold);box-shadow:0 4px 16px rgba(244,190,80,.45)}
+.celebrate .big{font-family:'Kanit';font-size:1.35rem;color:var(--teal-d);margin:10px 0 4px}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + var(--safe-b));background:var(--teal-d);color:#fff;padding:10px 14px;border-radius:12px;z-index:70;font-size:.92rem;box-shadow:0 6px 20px rgba(0,0,0,.2);display:flex;gap:10px;align-items:center;max-width:92vw}
+.toast button{background:rgba(255,255,255,.18);color:#fff;border-radius:8px;padding:4px 10px;font-size:.85rem}
+
+/* socials */
+.socials{display:flex;gap:8px;flex-wrap:wrap}
+.soc{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:7px 12px;font-size:.84rem;text-decoration:none;border:1px solid var(--line);background:#fff;color:var(--ink);font-family:'Kanit'}
+.soc i{width:9px;height:9px;border-radius:50%}
+.foot{text-align:center;font-size:.76rem;color:var(--muted);margin:22px 0 6px}
+.foot a{color:var(--muted)}
+.vid{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--ink);padding:8px 0;border-bottom:1px dashed var(--line)}
+.vid:last-child{border-bottom:0}
+.vid .play{width:34px;height:34px;border-radius:10px;background:#FDECEA;color:#E0302A;display:flex;align-items:center;justify-content:center;flex:none}
+.tipact{margin-top:6px;background:#FFF8E6;border-radius:10px;padding:6px 9px}
+.vidrec{margin-top:12px;padding:10px 12px;border:1px solid var(--teal-l);border-radius:12px;background:#F4FAF9;text-align:left}
+.vidrec a{color:var(--teal-d);text-decoration:none;display:block;margin:3px 0}
+.newpill{background:var(--gold);color:#4a3500;border-radius:99px;padding:1px 7px;font-size:.7rem;font-weight:600}
+.yirimg{width:100%;border-radius:14px;box-shadow:0 4px 18px rgba(0,0,0,.15)}
+.tiplink{display:inline-flex;gap:5px;align-items:center;margin-top:6px;font-size:.82rem;text-decoration:none;color:var(--teal-d);background:#fff;border:1px solid var(--teal-l);border-radius:99px;padding:3px 10px}
+details summary{cursor:pointer;font-family:'Kanit';color:var(--teal-d)}
+@media (min-width:600px){.scrim{align-items:center}.sheet{border-radius:22px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="row between">
+      <div class="brand">
+        <img src="logo.webp" alt="โลโก้ช่อง ดอยไม่กลัว กลัวไม่รู้">
+        <div><div class="t1">สมุดเงินพี่ฝน</div><div class="t2">จากช่อง ดอยไม่กลัว กลัวไม่รู้</div></div>
+      </div>
+      <span class="streak" id="streakChip" title="จดต่อเนื่อง">🔥 0 วัน</span>
+    </div>
+  </header>
+
+  <div id="inappBanner" class="banner warn hidden">
+    <div>📱 <b>เปิดในเบราว์เซอร์จะดีกว่าค่ะ</b><br><span class="small">ตอนนี้เปิดอยู่ในแอป (LINE / Facebook / IG / TikTok) ไมค์อาจใช้ไม่ได้ และข้อมูลอาจหาย กด ⋯ แล้วเลือก "เปิดในเบราว์เซอร์" หรือคัดลอกลิงก์ไปเปิดใน Chrome / Safari นะคะ</span><br>
+    <button class="btn sm gold" id="copyLinkBtn" style="margin-top:6px">คัดลอกลิงก์</button></div>
+  </div>
+  <div id="reminderBanner" class="banner info hidden"><div>🔔 <b>ถึงเวลาจดของวันนี้แล้วค่ะ</b> แตะไมค์แล้วพูดสั้นๆ ได้เลย</div><button class="x" data-close="reminderBanner" aria-label="ปิด">×</button></div>
+  <div id="backupBanner" class="banner warn hidden"><div>💾 <b>สำรองข้อมูลกันหายหน่อยไหมคะ</b><br><span class="small">ข้อมูลอยู่ในเครื่องนี้เท่านั้น ถ้าล้างเบราว์เซอร์หรือเปลี่ยนมือถือจะหายได้</span><br><button class="btn sm gold" data-go="backup" style="margin-top:6px">สำรองตอนนี้</button></div><button class="x" data-close="backupBanner" aria-label="ปิด">×</button></div>
+
+  <!-- ===== TAB: LOG ===== -->
+  <section id="tab-log">
+    <div class="card hero">
+      <svg class="mtn" viewBox="0 0 200 100" aria-hidden="true"><path d="M0 100 L60 30 L85 55 L120 10 L200 100Z" fill="#307E82"/><circle cx="160" cy="25" r="12" fill="#F4BE50"/></svg>
+      <div class="fon">
+        <img src="fon.webp" alt="พี่ฝน">
+        <div class="grow">
+          <div class="bubble" id="greeting"></div>
+          <div id="tipBox" style="margin-top:8px"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card micbox">
+      <button class="mic" id="micBtn" aria-label="กดแล้วพูดรายการ">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v5"/></svg>
+      </button>
+      <div class="live" id="liveText">แตะไมค์ แล้วพูดได้เลยค่ะ</div>
+      <div class="small muted" id="micHint">พูดได้หลายรายการในประโยคเดียว เช่น "ข้าวมันไก่ 50 กาแฟ 65"<br>จำไม่ได้ว่าซื้ออะไรบ้าง? พูดยอดรวมก็ได้ เช่น "วันนี้ใช้ไป 450"</div>
+      <div class="chips" id="exampleChips"></div>
+      <form class="typebar" id="typeForm" autocomplete="off">
+        <input class="input" id="typeInput" placeholder="หรือพิมพ์ เช่น เมื่อวาน ค่าน้ำมัน 500" enterkeyhint="done">
+        <button class="btn" type="submit">จด</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="row between"><h2 style="margin:0">วันนี้</h2><span class="small muted" id="todayDate"></span></div>
+      <div class="stats" style="margin-top:10px">
+        <div class="stat exp"><div class="k">จ่ายไปวันนี้</div><div class="v num" id="todaySpent">฿0</div></div>
+        <div class="stat"><div class="k" id="allowLabel">ใช้ได้อีกวันละ</div><div class="v num" id="todayAllow">ตั้งงบก่อนนะ</div></div>
+      </div>
+      <ul class="list" id="todayList" style="margin-top:6px"></ul>
+      <div id="noSpendBox" style="margin-top:8px"></div>
+    </div>
+
+    <div class="card hidden" id="nyCard"></div>
+
+    <div class="card hidden" id="followCard">
+      <div class="fon"><img src="fon.webp" alt="">
+        <div class="grow"><div class="bubble">ใช้มาหลายวันแล้ว เก่งมากเลยค่ะ 🥰 ถ้าแอปนี้ช่วยได้ ฝากแวะไปดูคลิปเรื่องเงินแบบง่ายๆ ของช่องด้วยนะคะ ไม่บังคับเลย ใช้แอปได้ฟรีตลอดค่ะ</div>
+          <div class="socials" style="margin-top:8px" id="followSocials"></div>
+          <button class="btn sm line" style="margin-top:8px" id="followDismiss">ไว้ก่อนนะ</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== TAB: SUMMARY ===== -->
+  <section id="tab-sum" class="hidden">
+    <div class="card">
+      <div class="row between">
+        <button class="iconbtn" id="prevMonth" aria-label="เดือนก่อน">◀</button>
+        <h2 style="margin:0" id="monthTitle"></h2>
+        <button class="iconbtn" id="nextMonth" aria-label="เดือนถัดไป">▶</button>
+      </div>
+      <div class="stats" style="margin-top:12px">
+        <div class="stat inc"><div class="k">รายรับ</div><div class="v num" id="mIncome">฿0</div></div>
+        <div class="stat exp"><div class="k">รายจ่าย</div><div class="v num" id="mExpense">฿0</div></div>
+        <div class="stat sav"><div class="k">ออม & ลงทุน</div><div class="v num" id="mSave">฿0</div></div>
+        <div class="stat"><div class="k">คงเหลือ</div><div class="v num" id="mLeft">฿0</div></div>
+      </div>
+      <div id="budgetBox" style="margin-top:14px"></div>
+    </div>
+
+    <div class="card">
+      <div class="fon"><img src="fon.webp" alt="พี่ฝน"><div class="bubble grow" id="healthMsg"></div></div>
+    </div>
+
+    <div class="card">
+      <h2>จ่ายไปกับอะไรบ้าง</h2>
+      <div class="donutwrap" id="donutWrap"></div>
+      <div id="catTable" style="margin-top:8px"></div>
+    </div>
+
+    <div class="card">
+      <h2>รายจ่ายรายวัน</h2>
+      <div class="bars" id="dailyBars"></div>
+      <div class="axis" id="dailyAxis"></div>
+    </div>
+
+    <div class="card">
+      <h2>ข้อสังเกตจากพี่ฝน</h2>
+      <div id="insights"></div>
+      <div id="vidRec"></div>
+    </div>
+
+    <div class="card hidden" id="yirCard"></div>
+
+    <div class="card">
+      <div class="row between"><h2 style="margin:0">ทุกรายการในเดือน</h2>
+        <button class="btn sm ghost" id="csvBtn">⬇ Excel (CSV)</button></div>
+      <input class="input" id="searchInput" placeholder="🔎 ค้นหารายการ เช่น กาแฟ" style="margin-top:10px">
+      <div id="monthList"></div>
+    </div>
+  </section>
+
+  <!-- ===== TAB: GOALS ===== -->
+  <section id="tab-goal" class="hidden">
+    <div class="card">
+      <div class="row between"><h2 style="margin:0">🎯 เป้าหมายเก็บเงิน</h2><button class="btn sm" id="addGoalBtn">+ เพิ่มเป้า</button></div>
+      <div id="efHint"></div>
+      <div id="goalList"></div>
+    </div>
+
+    <div class="card">
+      <div class="row between"><h2 style="margin:0">🕊️ แผนปลดหนี้</h2><button class="btn sm" id="addDebtBtn">+ เพิ่มหนี้</button></div>
+      <p class="small muted" style="margin:6px 0 0">ใส่ยอดหนี้ ดอกเบี้ยต่อปี และยอดที่ผ่อนต่อเดือน พี่ฝนจะช่วยคำนวณว่าจะหมดหนี้เมื่อไรค่ะ (เป็นการประมาณ ยอดจริงขึ้นกับเจ้าหนี้)</p>
+      <div id="debtList"></div>
+      <div id="debtPlan"></div>
+    </div>
+
+    <div class="card">
+      <h2>🏅 เหรียญความสำเร็จ</h2>
+      <div class="badges" id="badgeGrid"></div>
+    </div>
+  </section>
+
+  <!-- ===== TAB: SETTINGS ===== -->
+  <section id="tab-set" class="hidden">
+    <div class="card">
+      <h2>🙋 พี่ฝนเรียกคุณว่า</h2>
+      <p class="small" id="profileText" style="margin:0 0 8px"></p>
+      <button class="btn sm line" id="profileBtn">แก้ไข</button>
+      <p class="tiny muted" style="margin:6px 0 0">เก็บไว้ในเครื่องนี้เท่านั้น ไม่ส่งไปที่ไหน</p>
+    </div>
+
+    <div class="card">
+      <h2>💰 งบใช้จ่ายต่อเดือน</h2>
+      <div class="row"><input class="input num" id="budgetInput" type="number" inputmode="decimal" min="0" placeholder="เช่น 15000"><button class="btn" id="saveBudget">บันทึก</button></div>
+      <p class="tiny muted" style="margin:6px 0 0">ไม่นับเงินออม/ลงทุน ใส่ 0 ถ้าไม่ต้องการตั้งงบ</p>
+    </div>
+
+    <div class="card">
+      <h2>🔔 เตือนให้จดทุกวัน</h2>
+      <label class="field"><span>เวลาที่อยากให้เตือน</span><input class="input" id="remTime" type="time" value="20:00"></label>
+      <p class="small" style="margin:4px 0 8px"><b>วิธีที่เตือนได้แน่นอน:</b> ใส่การเตือนลงปฏิทินมือถือ (ทำครั้งเดียว เตือนทุกวัน)</p>
+      <div class="row wrapf">
+        <button class="btn gold sm" id="icsBtn">📅 เพิ่มลงปฏิทิน (iPhone / ทุกเครื่อง)</button>
+        <a class="btn line sm" id="gcalBtn" target="_blank" rel="noopener noreferrer">Google Calendar</a>
+      </div>
+      <label class="row" style="margin-top:12px;gap:8px"><input type="checkbox" id="remNotify"> <span class="small">แจ้งเตือนในแอป (เด้งเมื่อเปิดแอปหลังเวลานี้ แล้ววันนั้นยังไม่ได้จด)</span></label>
+    </div>
+
+    <div class="card" id="backupCard">
+      <h2>💾 สำรอง & ย้ายข้อมูล</h2>
+      <p class="small muted" style="margin:0 0 8px">ข้อมูลทั้งหมดอยู่ในเครื่องนี้เท่านั้น ไม่มีใครเห็น (รวมถึงช่องด้วย) ควรสำรองไว้เดือนละครั้ง หรือก่อนเปลี่ยนมือถือ</p>
+      <div class="row wrapf">
+        <button class="btn sm" id="backupBtn">⬇ ดาวน์โหลดไฟล์สำรอง</button>
+        <label class="btn sm line">⬆ นำเข้าไฟล์สำรอง<input type="file" id="restoreInput" accept=".json,application/json" hidden></label>
+        <button class="btn sm ghost" id="csvAllBtn">⬇ ทั้งหมดเป็น Excel</button>
+      </div>
+      <p class="tiny muted" id="lastBackupText" style="margin:8px 0 0"></p>
+    </div>
+
+    <div class="card">
+      <h2>📲 ติดตั้งเป็นแอปบนหน้าจอ</h2>
+      <p class="small" style="margin:0 0 8px">เปิดง่ายเหมือนแอปทั่วไป และช่วยให้ข้อมูลอยู่ได้นานขึ้น</p>
+      <button class="btn sm hidden" id="installBtn">ติดตั้งเลย</button>
+      <details><summary>วิธีติดตั้งบน iPhone</summary><p class="small">เปิดใน Safari → กดปุ่มแชร์ (สี่เหลี่ยมมีลูกศรขึ้น) → "เพิ่มไปยังหน้าจอโฮม"</p></details>
+      <details><summary>วิธีติดตั้งบน Android</summary><p class="small">เปิดใน Chrome → กด ⋮ มุมขวาบน → "ติดตั้งแอป" หรือ "เพิ่มลงในหน้าจอหลัก"</p></details>
+    </div>
+
+    <div class="card">
+      <h2>💌 แชร์ให้เพื่อน</h2>
+      <p class="small" style="margin:0 0 8px">รู้จักใครที่อยากเริ่มจดเงินไหมคะ ส่งไปให้ได้เลย ฟรีค่ะ</p>
+      <button class="btn sm gold" id="shareBtn">แชร์แอปนี้</button>
+    </div>
+
+    <div class="card">
+      <h2>🎬 คลิปจากช่อง</h2>
+      <p class="small muted" style="margin:0 0 6px">หุ้นอเมริกาฉบับคนไทย เข้าใจง่าย ไม่ต้องกลัว</p>
+      <div id="videoList"></div>
+      <div class="socials" style="margin-top:10px" id="setSocials"></div>
+    </div>
+
+    <div class="card">
+      <h2>🔒 ความเป็นส่วนตัว</h2>
+      <p class="small" style="margin:0">ข้อมูลรายรับรายจ่ายเก็บในเครื่องของคุณเท่านั้น ไม่ส่งขึ้นเซิร์ฟเวอร์ ไม่ต้องสมัครสมาชิก ส่วนการพูดใส่ไมค์ เบราว์เซอร์ (Google / Apple) จะแปลงเสียงเป็นข้อความให้ ถ้าไม่สะดวกใช้เสียง พิมพ์แทนได้ค่ะ</p>
+      <p class="small" style="margin:8px 0 0">แอปนี้ให้ความรู้และช่วยจดบันทึก ไม่ใช่คำแนะนำการลงทุนหรือการเงินเฉพาะบุคคล</p>
+      <button class="btn sm danger" id="wipeBtn" style="margin-top:12px">ลบข้อมูลทั้งหมดในเครื่องนี้</button>
+    </div>
+  </section>
+
+  <div class="foot">
+    สมุดเงินพี่ฝน v1.2 · ฟรีจากช่อง <a href="https://www.youtube.com/@DoiMaiKlua" target="_blank" rel="noopener noreferrer">ดอยไม่กลัว กลัวไม่รู้</a>
+    <div class="socials" id="footSocials" style="justify-content:center;margin-top:8px"></div>
+  </div>
+</div>
+
+<nav class="tabs" aria-label="เมนูหลัก"><div class="in">
+  <button class="tab on" data-tab="log"><span class="e">🎙️</span>จด</button>
+  <button class="tab" data-tab="sum"><span class="e">📊</span>สรุป</button>
+  <button class="tab" data-tab="goal"><span class="e">🎯</span>เป้าหมาย</button>
+  <button class="tab" data-tab="set"><span class="e">⚙️</span>ตั้งค่า</button>
+</div></nav>
+
+<div id="modalRoot"></div>
+<canvas id="confetti"></canvas>
+<div id="toastRoot"></div>
+
+<script src="parser.js"></script>
+<script src="content.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

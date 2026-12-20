@@ -1,0 +1,15 @@
+{
+  "name": "สมุดเงินพี่ฝน · จดรายจ่ายด้วยเสียง",
+  "short_name": "สมุดเงินพี่ฝน",
+  "description": "จดรายรับรายจ่ายด้วยเสียงภาษาไทย ฟรี จากช่อง ดอยไม่กลัว กลัวไม่รู้",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FBF7EE",
+  "theme_color": "#307E82",
+  "lang": "th",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
