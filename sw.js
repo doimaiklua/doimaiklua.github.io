@@ -1,5 +1,5 @@
 /* Service worker: ทำให้เปิดแอปได้แม้ไม่มีเน็ต */
-const CACHE = 'dmk-money-v1-2';
+const CACHE = 'dmk-money-v1-3';
 const ASSETS = ['./', 'index.html', 'parser.js', 'content.js', 'app.js', 'fon.webp', 'logo.webp', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'fonts/fonts.css'].concat(['Kanit-400','Kanit-500','Kanit-600','Sarabun-400','Sarabun-500','Sarabun-700'].flatMap(f => ['fonts/' + f + '-thai.woff2', 'fonts/' + f + '-latin.woff2']));
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

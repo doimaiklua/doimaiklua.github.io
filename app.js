@@ -22,11 +22,12 @@
     v: 1, entries: [], budget: 0, goals: [], debts: [], strategy: 'snowball', extra: 0,
     reminder: { time: '20:00', notify: false, lastShown: '' }, noSpend: [], learned: {},
     badges: {}, lastBackup: '', firstUse: '', useDays: [], followAsk: 'pending', celebrated: {}, tipOffset: 0,
-    profile: { name: '', prefix: 'คุณ', payday: 0, focus: '' }, onboarded: false, tipSeen: {}, tipsDone: 0, greetedOn: ''
+    profile: { name: '', prefix: 'คุณ', payType: '', payday: 0, payWeekday: 5, payAnchor: '', focus: '' }, onboarded: false, tipSeen: {}, tipsDone: 0, greetedOn: ''
   };
   let S;
   const PREFIXES = ['คุณ', 'พี่', 'น้อง', ''];
   const FOCUSES = ['', 'track', 'save', 'debt'];
+  const PAYTYPES = ['', 'monthly', 'gov1', 'gov2', 'pension', 'weekly', 'biweekly', 'daily', 'irregular'];
   // ---------- ตรวจข้อมูลทุกช่องก่อนใช้ (กันไฟล์สำรองปลอม/เสียหาย) ----------
   const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
   const ID_RE = /^[a-z0-9]{4,24}$/;
@@ -78,6 +79,9 @@
       name: str(pr.name, 20, '').replace(/[<>&"'`]/g, ''),
       prefix: PREFIXES.includes(pr.prefix) ? pr.prefix : 'คุณ',
       payday: Math.floor(num(pr.payday, 0, 31, 0)),
+      payType: PAYTYPES.includes(pr.payType) ? pr.payType : (num(pr.payday, 1, 31, 0) ? 'monthly' : ''),
+      payWeekday: Math.floor(num(pr.payWeekday, 0, 6, 5)),
+      payAnchor: okDate(pr.payAnchor) ? pr.payAnchor : '',
       focus: FOCUSES.includes(pr.focus) ? pr.focus : ''
     };
     out.onboarded = o.onboarded === true;
@@ -202,20 +206,69 @@
   }
 
   // ---------------- greeting & tips ----------------
+  // ---------------- วันเงินเข้า ----------------
+  const PAY_TXT = { monthly: 'เดือนละครั้ง (วันที่เดิม)', gov1: 'ข้าราชการ / ลูกจ้างประจำ (รับรอบเดียว)', gov2: 'ข้าราชการ / ลูกจ้างประจำ (รับ 2 รอบ)', pension: 'ข้าราชการบำนาญ', weekly: 'ทุกสัปดาห์', biweekly: 'ทุก 2 สัปดาห์', daily: 'รายวัน', irregular: 'ไม่แน่นอน / ฟรีแลนซ์' };
+  // { is, round, known } for a date string; known = false when the calendar for that year is missing
+  function payInfo(ds) {
+    const p = S.profile, d = parseD(ds), y = d.getFullYear(), m = d.getMonth() + 1, day = d.getDate();
+    const cal = (C.govPaydays || {})[y];
+    switch (p.payType) {
+      case 'monthly': { if (!p.payday) return { is: false, known: false }; const last = new Date(y, m, 0).getDate(); return { is: Math.min(p.payday, last) === day, known: true }; }
+      case 'gov1': case 'gov2': {
+        if (!cal || !cal.gov[m]) return { is: false, known: false };
+        const [r1, r2] = cal.gov[m];
+        if (day === r2) return { is: true, round: p.payType === 'gov2' ? 2 : 0, known: true };
+        return { is: p.payType === 'gov2' && day === r1, round: 1, known: true };
+      }
+      case 'pension': return cal && cal.pension[m] ? { is: cal.pension[m] === day, known: true } : { is: false, known: false };
+      case 'weekly': return { is: d.getDay() === p.payWeekday, known: true };
+      case 'biweekly': return p.payAnchor ? { is: ((daysBetween(p.payAnchor, ds) % 14) + 14) % 14 === 0, known: true } : { is: false, known: false };
+      default: return { is: false, known: false };
+    }
+  }
+  function nextPayday(from) {
+    if (!['monthly', 'gov1', 'gov2', 'pension', 'weekly', 'biweekly'].includes(S.profile.payType)) return '';
+    for (let i = 0; i < 45; i++) { const ds = addDays(from, i); if (payInfo(ds).is) return ds; }
+    return '';
+  }
+  function describePay() {
+    const p = S.profile;
+    if (!p.payType) return 'ไม่ระบุ';
+    let t = PAY_TXT[p.payType];
+    if (p.payType === 'monthly' && p.payday) t = 'ทุกวันที่ ' + p.payday;
+    if (p.payType === 'weekly') t += ' (วัน' + P.WEEKDAY_NAMES[p.payWeekday] + ')';
+    const nx = nextPayday(todayStr());
+    if (nx) t += ' · ครั้งถัดไป ' + dayLabel(nx);
+    else if (['gov1', 'gov2', 'pension'].includes(p.payType)) t += ' · ยังไม่มีปฏิทินของกรมบัญชีกลางปีนี้ในแอป';
+    return t;
+  }
+
   // ---------------- รู้จักกันก่อน (ไม่บังคับ ไม่ถามรายรับ) ----------------
   const FOCUS_TXT = { track: '🔎 อยากรู้ว่าเงินไปไหน', save: '🐷 เก็บเงินก้อนแรก', debt: '🕊️ ปลดหนี้' };
   function profileSheet(first) {
     const p = S.profile;
-    const dayOpts = '<option value="0">ไม่แน่นอน / ไม่ใช่รายเดือน</option>' + Array.from({ length: 31 }, (_, i) => '<option value="' + (i + 1) + '"' + (p.payday === i + 1 ? ' selected' : '') + '>ทุกวันที่ ' + (i + 1) + (i === 30 ? ' (หรือสิ้นเดือน)' : '') + '</option>').join('');
+    const dayOpts = Array.from({ length: 31 }, (_, i) => '<option value="' + (i + 1) + '"' + (p.payday === i + 1 ? ' selected' : '') + '>วันที่ ' + (i + 1) + (i === 30 ? ' (หรือสิ้นเดือน)' : '') + '</option>').join('');
+    const typeOpts = '<option value="">ยังไม่บอก</option>' + Object.entries(PAY_TXT).map(([k, v]) => '<option value="' + k + '"' + (p.payType === k ? ' selected' : '') + '>' + v + '</option>').join('');
+    const wdOpts = P.WEEKDAY_NAMES.map((w, i) => '<option value="' + i + '"' + (p.payWeekday === i ? ' selected' : '') + '>วัน' + w + '</option>').join('');
     const preOpts = PREFIXES.map(x => '<option value="' + x + '"' + (p.prefix === x ? ' selected' : '') + '>' + (x || 'ไม่ต้องมีคำนำหน้า') + '</option>').join('');
     openSheet((first ? '<div class="fon"><img src="fon.webp" alt=""><div class="bubble grow">สวัสดีค่ะ พี่ฝนเองนะคะ 😊 ขอรู้จักกันนิดนึง จะได้คุยกันถูกคอ ข้ามได้ทุกข้อเลยค่ะ</div></div>' : '<h2>พี่ฝนเรียกคุณว่า</h2>') +
       '<div class="row" style="gap:8px;margin-top:10px"><label class="field" style="flex:0 0 38%"><span>คำนำหน้า</span><select class="input" id="pfPrefix">' + preOpts + '</select></label>' +
       '<label class="field grow"><span>ชื่อเล่น</span><input class="input" id="pfName" maxlength="20" autocomplete="nickname" placeholder="เช่น มิน" value="' + esc(p.name) + '"></label></div>' +
-      '<label class="field"><span>เงินเข้าวันไหน (พี่ฝนจะชวนแบ่งเงินเก็บวันนั้น)</span><select class="input" id="pfPayday">' + dayOpts + '</select></label>' +
+      '<label class="field"><span>ได้เงินแบบไหน (พี่ฝนจะชวนแบ่งเงินเก็บวันเงินเข้า)</span><select class="input" id="pfPayType">' + typeOpts + '</select></label>' +
+      '<div id="pfPayMore"></div>' +
       '<div class="field"><span>ตอนนี้อยากโฟกัสเรื่องไหน</span><div class="chips" id="pfFocus">' +
       Object.entries(FOCUS_TXT).map(([k, v]) => '<button type="button" class="chip' + (p.focus === k ? ' on' : '') + '" data-f="' + k + '">' + v + '</button>').join('') + '</div></div>' +
       '<div class="row" style="margin-top:14px"><button class="btn line grow" id="pfSkip">' + (first ? 'ข้ามไปก่อน' : 'ยกเลิก') + '</button><button class="btn grow" id="pfSave">' + (first ? 'เริ่มเลย' : 'บันทึก') + '</button></div>', () => {
       let focus = p.focus;
+      const more = () => {
+        const t = $('pfPayType').value;
+        $('pfPayMore').innerHTML =
+          t === 'monthly' ? '<label class="field"><span>เงินเข้าทุกวันที่</span><select class="input" id="pfPayday">' + dayOpts + '</select></label>' :
+          t === 'weekly' ? '<label class="field"><span>เงินเข้าทุก</span><select class="input" id="pfWeekday">' + wdOpts + '</select></label>' :
+          t === 'biweekly' ? '<label class="field"><span>ครั้งล่าสุดที่ได้เงิน</span><input class="input" type="date" id="pfAnchor" value="' + esc(p.payAnchor || todayStr()) + '"></label>' :
+          ['gov1', 'gov2', 'pension'].includes(t) ? '<p class="tiny muted" style="margin:0 0 8px">พี่ฝนใช้วันจ่ายตามปฏิทินของกรมบัญชีกลางให้เองค่ะ ไม่ต้องกรอก</p>' : '';
+      };
+      more(); $('pfPayType').onchange = more;
       document.querySelectorAll('#pfFocus [data-f]').forEach(b => b.onclick = () => {
         focus = focus === b.dataset.f ? '' : b.dataset.f;
         document.querySelectorAll('#pfFocus [data-f]').forEach(x => x.classList.toggle('on', x.dataset.f === focus));
@@ -224,8 +277,11 @@
       $('pfSave').onclick = () => {
         const name = $('pfName').value.replace(/[\u0000-\u001f\u007f<>&"'`]/g, '').trim().slice(0, 20);
         const prefix = PREFIXES.includes($('pfPrefix').value) ? $('pfPrefix').value : 'คุณ';
-        const payday = Math.max(0, Math.min(31, parseInt($('pfPayday').value, 10) || 0));
-        S.profile = { name, prefix, payday, focus: FOCUSES.includes(focus) ? focus : '' };
+        const payType = PAYTYPES.includes($('pfPayType').value) ? $('pfPayType').value : '';
+        const payday = $('pfPayday') ? Math.max(0, Math.min(31, parseInt($('pfPayday').value, 10) || 0)) : (payType === 'monthly' ? p.payday : 0);
+        const payWeekday = $('pfWeekday') ? Math.max(0, Math.min(6, parseInt($('pfWeekday').value, 10) || 0)) : p.payWeekday;
+        const payAnchor = $('pfAnchor') && okDate($('pfAnchor').value) ? $('pfAnchor').value : p.payAnchor;
+        S.profile = { name, prefix, payType, payday, payWeekday, payAnchor, focus: FOCUSES.includes(focus) ? focus : '' };
         S.onboarded = true; nameToday = true; tipCache = null; save(); closeSheet(); renderAll();
         toast(name ? 'ยินดีที่ได้รู้จักนะคะ ' + prefix + name + ' 💛' : 'เรียบร้อยค่ะ 💛');
       };
@@ -369,8 +425,8 @@
     const st = streak();
     const g = mainGoal();
     const near = S.goals.find(x => x.target > 0 && x.saved / x.target >= 0.8 && x.saved < x.target);
-    const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-    const isPayday = incToday > 0 || (S.profile.payday > 0 && Math.min(S.profile.payday, lastDay) === day);
+    // daily earners would hear the payday line every day, so only an actual income entry counts for them
+    const isPayday = incToday > 0 || (S.profile.payType !== 'daily' && payInfo(t).is);
     let over = false;
     if (S.budget > 0) {
       const ms = monthStats(now.getFullYear(), now.getMonth());
@@ -1036,7 +1092,7 @@
   function renderSettings() {
     const p = S.profile;
     $('profileText').innerHTML = (p.name ? '<b>' + esc(p.prefix + p.name) + '</b>' : 'ยังไม่ได้บอกชื่อ (พี่ฝนเรียกว่า "คุณ")') +
-      ' · เงินเข้า: ' + (p.payday ? 'วันที่ ' + p.payday : 'ไม่ระบุ') + (p.focus ? ' · ' + FOCUS_TXT[p.focus] : '');
+      ' · เงินเข้า: ' + esc(describePay()) + (p.focus ? ' · ' + FOCUS_TXT[p.focus] : '');
     $('budgetInput').value = S.budget || '';
     $('remTime').value = S.reminder.time;
     $('remNotify').checked = !!S.reminder.notify;
