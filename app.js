@@ -1306,6 +1306,7 @@
       '<p style="margin:0 0 4px"><b>' + g.title + '</b></p>' + (g.note ? '<p class="small muted" style="margin:0 0 6px">' + g.note + '</p>' : '') +
       (p.inApp === 'LINE' ? '<a class="btn gold" id="isExt" style="display:block;text-align:center;text-decoration:none;margin:4px 0 8px;padding:12px" href="' + location.origin + location.pathname + '?openExternalBrowser=1" rel="noopener">👉 ลองกดตรงนี้ เปิดในเบราว์เซอร์ให้เลย</a>' : '') +
       '<ol class="isteps">' + list + '</ol>' +
+      (C.howto ? '<a class="btn sm" style="display:block;text-align:center;text-decoration:none;margin:6px 0 8px" href="' + esc(p.os === 'ios' ? C.howto.iphone : C.howto.android) + '" target="_blank" rel="noopener noreferrer">▶ ดูคลิปสอนทำตามทีละขั้น</a>' : '') +
       ((p.inApp || (p.os === 'ios' && p.browser === 'other')) ? '<button class="btn sm gold" id="isCopy" style="margin-top:4px">คัดลอกลิงก์</button> ' : '') +
       '<button class="btn sm ghost" id="isClose" style="margin-top:4px">' + (opts && opts.thenOnboard ? 'ใช้ในนี้ไปก่อน' : 'ปิด') + '</button>', () => {
       $('isClose').onclick = () => { closeSheet(); if (opts && opts.thenOnboard) setTimeout(() => profileSheet(true), 250); };

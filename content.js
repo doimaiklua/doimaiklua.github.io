@@ -16,6 +16,8 @@ window.DMK_CONTENT = {
   // คลิปของช่อง: แสดงเฉพาะคลิปที่ถึงเวลาเผยแพร่แล้ว (publish = เวลาไทย)
   // tags ใช้จับคู่คลิปกับสถานการณ์ของผู้ใช้: start-invest = มีเงินเหลือ/เก็บครบเป้า อยากเริ่มลงทุน
   // hook = ประโยคชวนดู ที่บอกว่าคลิปช่วยอะไร
+  // tutorial clips (Unlisted on YouTube, 29 Dec 2026)
+  howto: { android: 'https://youtu.be/1_GTjQTVOZE', iphone: 'https://youtu.be/z9kpG1e_9Gw', usage: 'https://youtu.be/eD_mr0Tr68o' },
   videos: [
     { id: 'ep1', title: 'หุ้นรายตัว vs กองทุนดัชนี: S&P 500 และ Nasdaq-100 คืออะไร?', url: 'https://youtu.be/1fm79P9h3Io', publish: '2026-12-16T18:00:00+07:00', tags: ['start-invest', 'index'], hook: 'ถ้าเริ่มมีเงินเก็บ แล้วอยากรู้ว่าลงทุนแบบ "ตะกร้าหุ้น" คืออะไร เริ่มที่คลิปนี้ค่ะ' },
     { id: 'ep2', title: 'ซื้อหุ้นอเมริกาจากไทย มี 4 ประตู ทางไหนค่าธรรมเนียมถูกสุด?', url: 'https://youtu.be/UfjrsGHQlsY', publish: '2026-12-17T18:00:00+07:00', tags: ['start-invest', 'fees'], hook: 'อยากซื้อหุ้นอเมริกาแต่ไม่รู้จะเริ่มทางไหน คลิปนี้เทียบ 4 ทางให้ดูค่ะ' },
